@@ -4,7 +4,7 @@ import { LoginPage } from '../pages/login';
 import { DashboardPage } from '../pages/dashboard';
 
 // Valid details come from the .env file. Invalid details are created here,
-// so the tests never depend on fixed app data.
+// so the tests never depend on fix data
 const VALID_EMAIL = process.env.ADMIN_USER ?? '';
 const VALID_PASS = process.env.ADMIN_PASS ?? '';
 const unique = () => `invalid_${Date.now()}`;
