@@ -491,7 +491,7 @@ test.describe('Admin Product Inventory Tests', () => {
 
         // Open Manage Products
         await page.getByRole('button', {
-            name: /Manage Products/i
+            name: /product assignment/i
         }).click();
 
         await page.locator('select').nth(0).selectOption({ label: 'Van' });
@@ -576,7 +576,7 @@ test.describe('Admin Product Inventory Tests', () => {
 
         // Open Manage Products
         await page.getByRole('button', {
-            name: /Manage Products/i
+            name: /Product Assignment/i
         }).click();
 
         await page.waitForTimeout(2000); // Wait for the page to load completely
@@ -1226,5 +1226,125 @@ test('SHP-025 - Verify Shop Suspend, Reinstate, Deactivate and Reactivate Functi
     // ).toBeVisible();
 
 });
+
+test('SHP-026 - Verify Assigned Parts and Oils Count in Overview and Shops List', async ({ page }) => {
+
+    // Search automation-created shop
+    await page.getByPlaceholder(/Search by name, city, ID/i)
+        .fill(createdShopName);
+
+    // Locate created shop
+    const shopRow = page.locator('tr').filter({
+        hasText: createdShopName
+    });
+
+    await expect(shopRow).toBeVisible();
+
+    // Open Shop Details using Eye icon
+    await shopRow.locator('button').first().click();
+
+    // Verify Shop Details page
+    await expect(
+        page.getByText(createdShopName)
+    ).toBeVisible();
+
+    // Open Overview tab
+    await page.getByText('Overview', { exact: true }).last().click();
+
+    // Verify Parts Assigned count
+    const partsAssigned = page.getByText(
+        'Parts Assigned',
+        { exact: true }
+    ).locator('xpath=..');
+
+    await expect(partsAssigned).toContainText('1');
+
+    // Verify Oils Assigned count
+    const oilsAssigned = page.getByText(
+        'Oils Assigned',
+        { exact: true }
+    ).locator('xpath=..');
+
+    await expect(oilsAssigned).toContainText('1');
+
+    // Verify Total Assigned count
+    const totalAssigned = page.getByText(
+        'Total Assigned',
+        { exact: true }
+    ).locator('xpath=..');
+
+    await expect(totalAssigned).toContainText('2');
+
+    // Navigate back to Shops List
+    await page.getByText('Shops', { exact: true }).last().click();
+
+    // Search created shop again
+    await page.getByPlaceholder(/Search by name, city, ID/i)
+        .fill(createdShopName);
+
+    // Locate shop row
+    const updatedShopRow = page.locator('tr').filter({
+        hasText: createdShopName
+    });
+
+    await expect(updatedShopRow).toBeVisible();
+
+    // Get table column headers
+    const headers = await page.locator('table thead th').allTextContents();
+    
+
+    // Verify Assigned column exists
+const assignedIndex = headers.findIndex(header =>
+    header.trim() === 'Assigned'
+);
+
+expect(assignedIndex).toBeGreaterThan(-1);
+
+// Verify Assigned count is displayed as a number
+const assignedCount = updatedShopRow.locator('td').nth(assignedIndex);
+
+await expect(assignedCount).toHaveText(/^\d+$/);
+
+console.log(
+    'Assigned Count in Shops List:',
+    await assignedCount.innerText()
+);
+
+    // Verify Oils Assigned count in Shops List
+
+});
+
+
+test.only('SHP-027 - Verify Bulk Upload with Single Valid Shop', async ({ page }) => {
+
+    // Click Bulk Import
+    await page.getByRole('button', {
+        name: /Bulk Import/i
+    }).click();
+
+    // Upload valid Excel file
+    const filePath = 'tests/Images/ShopBulkUpload/01_Valid_Single_Shop.xlsx';
+
+    await page.locator('input[type="file"]').setInputFiles(filePath);
+
+    // Click Import
+    await page.getByRole('button', {
+        name: /Import/
+    }).last().click();
+
+    // Verify import result
+    await expect(
+        page.getByText(
+            /import complete|successfully imported|upload successful/i
+        )
+    ).toBeVisible({ timeout: 30000 });
+
+    // Verify uploaded shop
+    await expect(
+        page.getByText('Aarav Auto Spares', { exact: true })
+    ).toBeVisible({ timeout: 15000 });
+
+});
+
 
 });

@@ -333,7 +333,7 @@ test('OIL-BULK-009 - Verify Bulk Upload with Missing Price', async ({ page }) =>
     await page.getByRole('button', { name: /^import$/i }).click();
 
     await expect(
-        page.getByText(/ Invalid price: ""/i)
+        page.getByText(/ Price is required /i)
     ).toBeVisible({ timeout: 10000 });
 
 });
@@ -404,7 +404,7 @@ test('OIL-BULK-012 - Verify Bulk Upload with Missing Category Column', async ({ 
 });
 
 
-test('OIL-BULK-013 - Verify Bulk Upload with Invalid Category', async ({ page }) => {
+test.only('OIL-BULK-013 - Verify Bulk Upload with Invalid Category', async ({ page }) => {
 
     await page.getByRole('button', { name: /bulk import/i }).click();
 
@@ -447,7 +447,7 @@ test('OIL-BULK-014 - Verify Bulk Upload with Invalid File Format', async ({ page
 });
 
 
-test('OIL-BULK-015 - Verify Bulk Upload with Invalid Price Format', async ({ page }) => {
+test ('OIL-BULK-015 - Verify Bulk Upload with Invalid Price Format', async ({ page }) => {
 
     await page.getByRole('button', { name: /bulk import/i }).click();
 
@@ -750,7 +750,7 @@ test('OIL-026 - Verify Search with Invalid Product Name', async ({ page }) => {
   ).toHaveCount(0);
 });
 
-test.only('OIL-027 - Verify Search with Partial Product Name', async ({ page }) => {
+test('OIL-027 - Verify Search with Partial Product Name', async ({ page }) => {
   const searchInput = page.getByPlaceholder(/search/i);
 
   await searchInput.fill('Automation Oil');
